@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bakım Kayıtları — AsansörTak</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="sidebar-logo">🛗 AsansörTak</div>
+      <nav class="sidebar-nav">
+        <div class="nav-grup">Yönetim</div>
+        <a href="admin.html" class="nav-link" data-sayfa="dashboard"><span class="ikon">📊</span> Dashboard</a>
+        <a href="admin-arizalar.html" class="nav-link" data-sayfa="arizalar"><span class="ikon">🚨</span> Aktif Arızalar</a>
+        <a href="admin-asansorler.html" class="nav-link" data-sayfa="asansorler"><span class="ikon">🛗</span> Asansörler</a>
+        <a href="admin-bakim.html" class="nav-link" data-sayfa="bakim"><span class="ikon">🔧</span> Bakım Kayıtları</a>
+      </nav>
+      <div class="sidebar-alt">
+        <div class="sidebar-kullanici">Giriş yapan<br><strong id="sidebarKullanici">—</strong></div>
+        <button class="btn btn-danger btn-sm btn-block" onclick="cikisYap()">Çıkış Yap</button>
+      </div>
+    </aside>
+
+    <div class="main-content">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <button class="mobil-menu-btn" onclick="toggleSidebar()">☰</button>
+          <div class="topbar-baslik">Bakım Kayıtları</div>
+        </div>
+      </header>
+
+      <main class="sayfa-icerik">
+        <div class="senkron-bilgi" style="margin-bottom:20px;">
+          🔄 Teknisyen tarafından girilen yeni bakımlar mavi arka plan ve "Yeni" etiketiyle gösterilir.
+        </div>
+        <div class="bolum">
+          <div class="bolum-baslik"><span class="ikon">🔧</span> Bakım Geçmişi</div>
+
+          <div class="filtre-satir">
+            <label for="bakimFiltre">Asansör Filtresi:</label>
+            <select id="bakimFiltre" onchange="bakimFiltrele(this.value)">
+              <option value="">Tümü</option>
+            </select>
+          </div>
+
+          <div class="tablo-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Bakım No</th><th>Asansör</th><th>Bina</th><th>Tarih</th>
+                  <th>Tür</th><th>Teknisyen</th><th>Yapılan</th><th>Sonraki Bakım</th>
+                </tr>
+              </thead>
+              <tbody id="bakimTablo"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+      <footer class="sayfa-footer">© 2025 AsansörTak — Arıza ve Bakım Takip Sistemi</footer>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    oturumKontrol("admin");
+    sidebarDoldur("bakim", "admin");
+
+    const select = document.getElementById("bakimFiltre");
+    select.innerHTML = `<option value="">Tümü</option>` +
+      asansorler.map(a => `<option value="${a.id}">${a.id} — ${a.bina}</option>`).join("");
+
+    function bakimFiltrele(asansorId) {
+      let filtreli = asansorId ? bakimlar.filter(b => b.asansorId === asansorId) : [...bakimlar];
+      filtreli.sort((a, b) => new Date(b.tarih) - new Date(a.tarih));
+      const tbody = document.getElementById("bakimTablo");
+
+      if (filtreli.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="bos-mesaj">Kayıt bulunamadı.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtreli.map(b => {
+        const asansor = asansorBul(b.asansorId);
+        return `<tr${b.yeni ? ' style="background:#EFF6FF"' : ""}>
+          <td><strong>${b.id}</strong>${b.yeni ? " " + yeniBadge() : ""}</td>
+          <td>${b.asansorId}</td>
+          <td>${asansor ? asansor.bina : "—"}</td>
+          <td>${b.tarih}</td>
+          <td>${b.tur}</td>
+          <td>${b.teknisyen}</td>
+          <td>${b.yapilan}</td>
+          <td>${sonrakiBakimHTML(b.sonraki)}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    // URL'den asansör filtresi (?asansor=A01)
+    const params = new URLSearchParams(window.location.search);
+    const asansorParam = params.get("asansor") || "";
+    select.value = asansorParam;
+    bakimFiltrele(asansorParam);
+  </script>
+</body>
+</html>

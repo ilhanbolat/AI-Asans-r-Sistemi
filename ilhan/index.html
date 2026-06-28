@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Giriş — AsansörTak</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="giris-sayfa">
+    <div class="giris-hero">
+      <div class="hero-emoji">🛗</div>
+      <h1 class="hero-baslik">AsansörTak</h1>
+      <p class="hero-alt">Asansör arıza ve bakım takibini tek yerden yönetin. Sahada hızlı arıza sorgulama, bakım planlaması ve anlık durum takibi.</p>
+      <div class="hero-ozellikler">
+        <div class="hero-ozellik"><span>🔍</span> Anlık arıza kodu sorgulama</div>
+        <div class="hero-ozellik"><span>📋</span> Bakım geçmişi ve planlama</div>
+        <div class="hero-ozellik"><span>👷</span> Teknisyen atama takibi</div>
+      </div>
+    </div>
+
+    <div class="giris-form-alani">
+      <div class="giris-kart">
+        <h2 class="giris-kart-baslik">Hoş Geldiniz</h2>
+        <p class="giris-kart-alt">Devam etmek için giriş yapın</p>
+
+        <form onsubmit="girisYap(); return false;">
+          <div class="form-grup">
+            <label for="kullaniciAdi">Kullanıcı Adı</label>
+            <input type="text" id="kullaniciAdi" placeholder="admin veya teknisyen" autocomplete="username">
+          </div>
+          <div class="form-grup">
+            <label for="sifre">Şifre</label>
+            <input type="password" id="sifre" placeholder="Şifreniz" autocomplete="current-password">
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Giriş Yap →</button>
+          <div id="hataMesaji" class="hata-mesaji"></div>
+        </form>
+
+        <div class="demo-kutu">
+          <strong>Test Giriş Bilgileri</strong>
+          Admin → kullanıcı: <b>admin</b> &nbsp; şifre: <b>admin123</b><br>
+          Teknisyen → kullanıcı: <b>teknisyen</b> &nbsp; şifre: <b>tek123</b>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    // Zaten giriş yapılmışsa ilgili panele yönlendir
+    const oturum = oturumAl();
+    if (oturum) {
+      window.location.href = oturum.rol === "admin" ? "admin.html" : "teknisyen.html";
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teknisyen Paneli — AsansörTak</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="sidebar-logo">🔧 AsansörTak</div>
+      <nav class="sidebar-nav">
+        <div class="nav-grup">Teknisyen</div>
+        <a href="teknisyen.html" class="nav-link" data-sayfa="panel"><span class="ikon">🏠</span> Ana Panel</a>
+        <a href="teknisyen-arizalar.html" class="nav-link" data-sayfa="arizalar"><span class="ikon">🚨</span> Atanan Arızalar</a>
+        <a href="teknisyen-bakim-gir.html" class="nav-link" data-sayfa="bakim-gir"><span class="ikon">✏️</span> Bakım Gir</a>
+        <a href="teknisyen-bakim.html" class="nav-link" data-sayfa="bakim"><span class="ikon">📅</span> Bakım Takvimi</a>
+      </nav>
+      <div class="sidebar-alt">
+        <div class="sidebar-kullanici">Teknisyen<br><strong id="sidebarKullanici">—</strong></div>
+        <button class="btn btn-danger btn-sm btn-block" onclick="cikisYap()">Çıkış Yap</button>
+      </div>
+    </aside>
+
+    <div class="main-content">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <button class="mobil-menu-btn" onclick="toggleSidebar()">☰</button>
+          <div class="topbar-baslik">Teknisyen Paneli</div>
+        </div>
+        <div class="topbar-sag">
+          <span style="color:var(--text-muted);font-size:.85rem;font-weight:600;" id="tarihGoster"></span>
+        </div>
+      </header>
+
+      <main class="sayfa-icerik">
+        <div class="bolum teknisyen-sorgu">
+          <div class="bolum-baslik"><span class="ikon">⚡</span> Hızlı Arıza Sorgulama</div>
+          <p style="color:var(--text-muted);font-size:.875rem;margin-bottom:14px;">Sahada hızlıca arıza kodunu sorgulayın.</p>
+          <div class="sorgu-satir">
+            <input type="text" id="arizaInput" placeholder="E55 yazın..." onkeydown="if(event.key==='Enter') arizaSorgula('arizaInput','arizaSonuc')">
+            <button class="btn btn-primary" onclick="arizaSorgula('arizaInput','arizaSonuc')">Sorgula</button>
+          </div>
+          <div id="arizaSonuc"></div>
+        </div>
+
+        <div class="hizli-link-grid">
+          <a href="teknisyen-arizalar.html" class="hizli-link">
+            <div class="ikon">🚨</div>
+            <div class="baslik">Atanan Arızalar</div>
+            <div class="alt" id="atananSayisi">—</div>
+          </a>
+          <a href="teknisyen-bakim.html" class="hizli-link">
+            <div class="ikon">📅</div>
+            <div class="baslik">Bakım Takvimi</div>
+            <div class="alt">Yaklaşan ve gecikmiş</div>
+          </a>
+          <a href="teknisyen-bakim-gir.html" class="hizli-link">
+            <div class="ikon">✏️</div>
+            <div class="baslik">Bakım Gir</div>
+            <div class="alt">Admin'e anında yansır</div>
+          </a>
+        </div>
+
+        <div class="bolum">
+          <div class="bolum-baslik"><span class="ikon">🚨</span> Bana Atanan Arızalar — Özet</div>
+          <div id="atananOzet"></div>
+        </div>
+      </main>
+      <footer class="sayfa-footer">© 2025 AsansörTak — Teknisyen Paneli</footer>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    const oturum = oturumKontrol("teknisyen");
+    sidebarDoldur("panel", "teknisyen");
+
+    document.getElementById("tarihGoster").textContent =
+      new Date().toLocaleDateString("tr-TR", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+
+    const arizalar = acikArizalar().filter(a => a.teknisyen === oturum.ad);
+    document.getElementById("atananSayisi").textContent = arizalar.length + " arıza atandı";
+
+    const ozetEl = document.getElementById("atananOzet");
+    if (arizalar.length === 0) {
+      ozetEl.innerHTML = `<div class="bos-mesaj">Size atanmış aktif arıza bulunmuyor.</div>`;
+    } else {
+      ozetEl.innerHTML = arizalar.map(a => {
+        const asansor = asansorBul(a.asansorId);
+        const kod = arizaKodlari[a.kod];
+        return `<div class="ariza-liste-kart">
+          <h4>${a.id} — ${a.kod} ${kod ? "(" + kod.ad + ")" : ""}</h4>
+          <p><strong>Asansör:</strong> ${a.asansorId} | <strong>Bina:</strong> ${asansor ? asansor.bina : "—"}</p>
+          <p>${durumBadge(a.durum)} · ${a.tarih}</p>
+        </div>`;
+      }).join("");
+    }
+  </script>
+</body>
+</html>

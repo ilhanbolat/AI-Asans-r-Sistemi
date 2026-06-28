@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Atanan Arızalar — AsansörTak</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="sidebar-logo">🔧 AsansörTak</div>
+      <nav class="sidebar-nav">
+        <div class="nav-grup">Teknisyen</div>
+        <a href="teknisyen.html" class="nav-link" data-sayfa="panel"><span class="ikon">🏠</span> Ana Panel</a>
+        <a href="teknisyen-arizalar.html" class="nav-link" data-sayfa="arizalar"><span class="ikon">🚨</span> Atanan Arızalar</a>
+        <a href="teknisyen-bakim-gir.html" class="nav-link" data-sayfa="bakim-gir"><span class="ikon">✏️</span> Bakım Gir</a>
+        <a href="teknisyen-bakim.html" class="nav-link" data-sayfa="bakim"><span class="ikon">📅</span> Bakım Takvimi</a>
+      </nav>
+      <div class="sidebar-alt">
+        <div class="sidebar-kullanici">Teknisyen<br><strong id="sidebarKullanici">—</strong></div>
+        <button class="btn btn-danger btn-sm btn-block" onclick="cikisYap()">Çıkış Yap</button>
+      </div>
+    </aside>
+
+    <div class="main-content">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <button class="mobil-menu-btn" onclick="toggleSidebar()">☰</button>
+          <div class="topbar-baslik">Bana Atanan Arızalar</div>
+        </div>
+      </header>
+
+      <main class="sayfa-icerik">
+        <div class="senkron-bilgi">
+          🔄 Durum ve not güncellemeleriniz admin panelinde anında görünür.
+        </div>
+
+        <div class="bolum">
+          <div class="bolum-baslik"><span class="ikon">🚨</span> Atanan Arızalarım</div>
+          <div id="atananArizalar"></div>
+        </div>
+        <div id="guncelleMesaj"></div>
+      </main>
+      <footer class="sayfa-footer">© 2025 AsansörTak — Teknisyen Paneli</footer>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    const oturum = oturumKontrol("teknisyen");
+    sidebarDoldur("arizalar", "teknisyen");
+
+    function arizalariCiz() {
+      const arizalar = aktifArizalar.filter(a => a.teknisyen === oturum.ad);
+      const container = document.getElementById("atananArizalar");
+
+      if (arizalar.length === 0) {
+        container.innerHTML = `<div class="bos-mesaj">Size atanmış arıza bulunmuyor.</div>`;
+        return;
+      }
+
+      container.innerHTML = arizalar.map(a => {
+        const asansor = asansorBul(a.asansorId);
+        const kod = arizaKodlari[a.kod];
+        const cozuldu = a.durum === "cozuldu";
+
+        return `<div class="ariza-liste-kart">
+          <h4>${a.id} — ${a.kod} ${kod ? "(" + kod.ad + ")" : ""} ${durumBadge(a.durum)}</h4>
+          <p><strong>Asansör:</strong> ${a.asansorId} | <strong>Bina:</strong> ${asansor ? asansor.bina : "—"}</p>
+          <p><strong>Kod Açıklaması:</strong> ${kod ? kod.aciklama : "—"}</p>
+          <p>${a.tarih}</p>
+          ${kod ? `<ol class="adim-listesi" style="margin-top:10px;">${kod.adimlar.map((s,i)=>`<li>${i+1}. ${s}</li>`).join("")}</ol>` : ""}
+          <div class="notlar"><strong>Notlar:</strong> ${a.notlar || "Not bulunmuyor."}</div>
+          ${cozuldu ? "" : `
+          <div class="guncelle-form">
+            <strong style="font-size:.85rem;">Güncelle & Admin'e Bildir</strong>
+            <div class="form-satir">
+              <select id="durum-${a.id}">
+                <option value="acik" ${a.durum==="acik"?"selected":""}>Açık</option>
+                <option value="incelemede" ${a.durum==="incelemede"?"selected":""}>İncelemede</option>
+                <option value="cozuldu">Çözüldü</option>
+              </select>
+              <textarea id="not-${a.id}" placeholder="Saha notu ekle...">${a.notlar || ""}</textarea>
+              <button class="btn btn-primary btn-sm" onclick="arizaKaydet('${a.id}')">Kaydet</button>
+            </div>
+          </div>`}
+        </div>`;
+      }).join("");
+    }
+
+    function arizaKaydet(id) {
+      const durum = document.getElementById("durum-" + id).value;
+      const notlar = document.getElementById("not-" + id).value.trim();
+      arizaGuncelle(id, { durum, notlar }, oturum.ad);
+      basariMesaji("guncelleMesaj", "✅ Arıza güncellendi — admin panelinde görünüyor!");
+      arizalariCiz();
+    }
+
+    arizalariCiz();
+  </script>
+</body>
+</html>

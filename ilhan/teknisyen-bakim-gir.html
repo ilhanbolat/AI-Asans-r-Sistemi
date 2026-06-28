@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bakım Gir — AsansörTak</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="sidebar-logo">🔧 AsansörTak</div>
+      <nav class="sidebar-nav">
+        <div class="nav-grup">Teknisyen</div>
+        <a href="teknisyen.html" class="nav-link" data-sayfa="panel"><span class="ikon">🏠</span> Ana Panel</a>
+        <a href="teknisyen-arizalar.html" class="nav-link" data-sayfa="arizalar"><span class="ikon">🚨</span> Atanan Arızalar</a>
+        <a href="teknisyen-bakim-gir.html" class="nav-link" data-sayfa="bakim-gir"><span class="ikon">✏️</span> Bakım Gir</a>
+        <a href="teknisyen-bakim.html" class="nav-link" data-sayfa="bakim"><span class="ikon">📅</span> Bakım Takvimi</a>
+      </nav>
+      <div class="sidebar-alt">
+        <div class="sidebar-kullanici">Teknisyen<br><strong id="sidebarKullanici">—</strong></div>
+        <button class="btn btn-danger btn-sm btn-block" onclick="cikisYap()">Çıkış Yap</button>
+      </div>
+    </aside>
+
+    <div class="main-content">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <button class="mobil-menu-btn" onclick="toggleSidebar()">☰</button>
+          <div class="topbar-baslik">Bakım Kaydı Gir</div>
+        </div>
+      </header>
+
+      <main class="sayfa-icerik">
+        <div class="senkron-bilgi">
+          🔄 Girdiğiniz bakım kayıtları anında admin panelinde görünür ve tüm paneller senkronize kalır.
+        </div>
+
+        <div class="bolum">
+          <div class="bolum-baslik"><span class="ikon">✏️</span> Yeni Bakım Kaydı</div>
+
+          <form id="bakimForm" onsubmit="bakimKaydet(event)">
+            <div class="form-grid">
+              <div class="form-grup">
+                <label for="asansorId">Asansör *</label>
+                <select id="asansorId" required></select>
+              </div>
+              <div class="form-grup">
+                <label for="tarih">Bakım Tarihi *</label>
+                <input type="date" id="tarih" required>
+              </div>
+              <div class="form-grup">
+                <label for="tur">Bakım Türü *</label>
+                <select id="tur" required>
+                  <option value="Aylık Rutin">Aylık Rutin</option>
+                  <option value="Üç Aylık Kapsamlı">Üç Aylık Kapsamlı</option>
+                  <option value="Acil Müdahale">Acil Müdahale</option>
+                  <option value="Periyodik Kontrol">Periyodik Kontrol</option>
+                </select>
+              </div>
+              <div class="form-grup">
+                <label for="sonraki">Sonraki Bakım Tarihi</label>
+                <input type="date" id="sonraki">
+                <small style="color:var(--text-muted);font-size:.75rem;">Boş bırakılırsa otomatik hesaplanır</small>
+              </div>
+              <div class="form-grup tam-genislik">
+                <label for="yapilan">Yapılan İşlemler *</label>
+                <textarea id="yapilan" rows="4" required placeholder="Örn: Kapı rayları temizlendi, yağlama yapıldı, emniyet testi geçti..."></textarea>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="margin-top:8px;">Kaydı Gönder →</button>
+          </form>
+          <div id="formMesaj"></div>
+        </div>
+
+        <div class="bolum">
+          <div class="bolum-baslik"><span class="ikon">📋</span> Son Girdiğim Bakımlar</div>
+          <div id="sonBakimlarim"></div>
+        </div>
+      </main>
+      <footer class="sayfa-footer">© 2025 AsansörTak — Teknisyen Paneli</footer>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    const oturum = oturumKontrol("teknisyen");
+    sidebarDoldur("bakim-gir", "teknisyen");
+
+    const asansorSelect = document.getElementById("asansorId");
+    asansorSelect.innerHTML = asansorler.map(a =>
+      `<option value="${a.id}">${a.id} — ${a.bina} (${a.durum})</option>`
+    ).join("");
+
+    document.getElementById("tarih").value = new Date().toISOString().slice(0, 10);
+
+    function bakimKaydet(e) {
+      e.preventDefault();
+      const form = {
+        asansorId: document.getElementById("asansorId").value,
+        tarih: document.getElementById("tarih").value,
+        tur: document.getElementById("tur").value,
+        yapilan: document.getElementById("yapilan").value.trim(),
+        sonraki: document.getElementById("sonraki").value,
+        teknisyen: oturum.ad,
+      };
+
+      const kayit = bakimEkle(form);
+      basariMesaji("formMesaj", `✅ Bakım kaydı ${kayit.id} oluşturuldu! Admin panelinde görünüyor.`);
+      document.getElementById("yapilan").value = "";
+      document.getElementById("sonraki").value = "";
+      sonBakimlarimCiz();
+    }
+
+    function sonBakimlarimCiz() {
+      const liste = bakimlar
+        .filter(b => b.teknisyen === oturum.ad && b.yeni)
+        .slice(-5)
+        .reverse();
+
+      const el = document.getElementById("sonBakimlarim");
+      if (!liste.length) {
+        el.innerHTML = `<div class="bos-mesaj">Bu oturumda henüz bakım girişi yapmadınız.</div>`;
+        return;
+      }
+
+      el.innerHTML = liste.map(b => {
+        const asansor = asansorBul(b.asansorId);
+        return `<div class="ariza-liste-kart">
+          <h4>${b.id} — ${b.asansorId} ${yeniBadge()}</h4>
+          <p><strong>Bina:</strong> ${asansor ? asansor.bina : "—"} · <strong>Tarih:</strong> ${b.tarih}</p>
+          <p><strong>Tür:</strong> ${b.tur} · <strong>Sonraki:</strong> ${b.sonraki}</p>
+          <p>${b.yapilan}</p>
+        </div>`;
+      }).join("");
+    }
+
+    sonBakimlarimCiz();
+  </script>
+</body>
+</html>

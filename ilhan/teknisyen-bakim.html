@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bakım Takvimi — AsansörTak</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="sidebar-logo">🔧 AsansörTak</div>
+      <nav class="sidebar-nav">
+        <div class="nav-grup">Teknisyen</div>
+        <a href="teknisyen.html" class="nav-link" data-sayfa="panel"><span class="ikon">🏠</span> Ana Panel</a>
+        <a href="teknisyen-arizalar.html" class="nav-link" data-sayfa="arizalar"><span class="ikon">🚨</span> Atanan Arızalar</a>
+        <a href="teknisyen-bakim-gir.html" class="nav-link" data-sayfa="bakim-gir"><span class="ikon">✏️</span> Bakım Gir</a>
+        <a href="teknisyen-bakim.html" class="nav-link" data-sayfa="bakim"><span class="ikon">📅</span> Bakım Takvimi</a>
+      </nav>
+      <div class="sidebar-alt">
+        <div class="sidebar-kullanici">Teknisyen<br><strong id="sidebarKullanici">—</strong></div>
+        <button class="btn btn-danger btn-sm btn-block" onclick="cikisYap()">Çıkış Yap</button>
+      </div>
+    </aside>
+
+    <div class="main-content">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <button class="mobil-menu-btn" onclick="toggleSidebar()">☰</button>
+          <div class="topbar-baslik">Yaklaşan / Gecikmiş Bakımlar</div>
+        </div>
+      </header>
+
+      <main class="sayfa-icerik">
+        <div class="ozet-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:24px;">
+          <div class="ozet-kart">
+            <div class="ozet-ikon ikon-kirmizi">⏰</div>
+            <div><div class="ozet-sayi sayi-kirmizi" id="gecikmisSayi">0</div><div class="ozet-etiket">Gecikmiş</div></div>
+          </div>
+          <div class="ozet-kart">
+            <div class="ozet-ikon ikon-sari">📅</div>
+            <div><div class="ozet-sayi sayi-sari" id="buAySayi">0</div><div class="ozet-etiket">Bu Ay</div></div>
+          </div>
+          <div class="ozet-kart">
+            <div class="ozet-ikon ikon-yesil">✅</div>
+            <div><div class="ozet-sayi sayi-yesil" id="planliSayi">0</div><div class="ozet-etiket">Planlı</div></div>
+          </div>
+        </div>
+
+        <div class="bolum">
+          <div class="bolum-baslik"><span class="ikon">📅</span> Bakım Takvimi</div>
+          <div id="bakimListesi"></div>
+        </div>
+      </main>
+      <footer class="sayfa-footer">© 2025 AsansörTak — Teknisyen Paneli</footer>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    oturumKontrol("teknisyen");
+    sidebarDoldur("bakim", "teknisyen");
+
+    const sonBakimlar = {};
+    bakimlar.forEach(b => {
+      if (!sonBakimlar[b.asansorId] || b.tarih > sonBakimlar[b.asansorId].tarih) {
+        sonBakimlar[b.asansorId] = b;
+      }
+    });
+
+    const liste = Object.values(sonBakimlar)
+      .map(b => ({ ...b, bina: (asansorBul(b.asansorId) || {}).bina || "—", sinif: tarihRengi(b.sonraki) }))
+      .sort((a, b) => new Date(a.sonraki) - new Date(b.sonraki));
+
+    let gecikmis = 0, buAy = 0, planli = 0;
+    liste.forEach(i => {
+      if (i.sinif === "gecikti") gecikmis++;
+      else if (i.sinif === "bu-ay") buAy++;
+      else planli++;
+    });
+
+    document.getElementById("gecikmisSayi").textContent = gecikmis;
+    document.getElementById("buAySayi").textContent = buAy;
+    document.getElementById("planliSayi").textContent = planli;
+
+    document.getElementById("bakimListesi").innerHTML = liste.map(item => {
+      let badge = "";
+      if (item.sinif === "gecikti") badge = `<span class="badge badge-gecikti">GECİKMİŞ</span>`;
+      else if (item.sinif === "bu-ay") badge = `<span class="badge badge-bu-ay">Bu ay</span>`;
+      else badge = `<span class="badge badge-normal">Planlı</span>`;
+
+      return `<div class="bakim-liste-item ${item.sinif}">
+        <div>
+          <strong>${item.asansorId}</strong> — ${item.bina}
+          <div style="font-size:.85rem;color:var(--text-muted);margin-top:4px;">
+            Son bakım: ${item.tarih} · ${item.tur} · ${item.teknisyen}
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-weight:700;">${item.sonraki}</div>
+          ${badge}
+        </div>
+      </div>`;
+    }).join("");
+  </script>
+</body>
+</html>

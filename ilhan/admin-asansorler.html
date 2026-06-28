@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Asansörler — AsansörTak</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="sidebar-logo">🛗 AsansörTak</div>
+      <nav class="sidebar-nav">
+        <div class="nav-grup">Yönetim</div>
+        <a href="admin.html" class="nav-link" data-sayfa="dashboard"><span class="ikon">📊</span> Dashboard</a>
+        <a href="admin-arizalar.html" class="nav-link" data-sayfa="arizalar"><span class="ikon">🚨</span> Aktif Arızalar</a>
+        <a href="admin-asansorler.html" class="nav-link" data-sayfa="asansorler"><span class="ikon">🛗</span> Asansörler</a>
+        <a href="admin-bakim.html" class="nav-link" data-sayfa="bakim"><span class="ikon">🔧</span> Bakım Kayıtları</a>
+      </nav>
+      <div class="sidebar-alt">
+        <div class="sidebar-kullanici">Giriş yapan<br><strong id="sidebarKullanici">—</strong></div>
+        <button class="btn btn-danger btn-sm btn-block" onclick="cikisYap()">Çıkış Yap</button>
+      </div>
+    </aside>
+
+    <div class="main-content">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <button class="mobil-menu-btn" onclick="toggleSidebar()">☰</button>
+          <div class="topbar-baslik">Asansörler</div>
+        </div>
+      </header>
+
+      <main class="sayfa-icerik">
+        <div class="ozet-grid" id="ozetGrid" style="margin-bottom:24px;"></div>
+
+        <div class="bolum">
+          <div class="bolum-baslik"><span class="ikon">🛗</span> Asansör Listesi</div>
+          <div class="asansor-grid" id="asansorGrid"></div>
+        </div>
+      </main>
+      <footer class="sayfa-footer">© 2025 AsansörTak — Arıza ve Bakım Takip Sistemi</footer>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    oturumKontrol("admin");
+    sidebarDoldur("asansorler", "admin");
+    document.getElementById("ozetGrid").innerHTML = ozetGridHTML();
+
+    document.getElementById("asansorGrid").innerHTML = asansorler.map(a => `
+      <div class="asansor-kart">
+        <div class="asansor-id">${a.id}</div>
+        <div class="asansor-bilgi"><strong>Bina:</strong> ${a.bina}</div>
+        <div class="asansor-bilgi"><strong>Kat:</strong> ${a.kat}</div>
+        <div class="asansor-bilgi"><strong>Marka/Model:</strong> ${a.marka} ${a.model}</div>
+        <div class="asansor-bilgi"><strong>Seri No:</strong> ${a.seriNo}</div>
+        <div class="asansor-kart-alt">
+          ${durumBadge(a.durum)}
+          <a href="admin-bakim.html?asansor=${a.id}" class="btn btn-outline btn-sm">Bakım Geçmişi →</a>
+        </div>
+      </div>`).join("");
+  </script>
+</body>
+</html>
